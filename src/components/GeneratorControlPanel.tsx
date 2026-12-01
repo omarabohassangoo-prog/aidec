@@ -13,10 +13,13 @@ import {
   Zap,
 } from 'lucide-react';
 import { DOCUMENT_TEMPLATES, GENERATION_STAGES } from '../data/blueprintData';
+import { FREE_AI_MODELS, type FreeAIModelId } from '../data/aiModels';
 import { DocumentTemplate, GenerationStage, StageId } from '../types/blueprint';
 
 interface GeneratorControlPanelProps {
   isGenerating: boolean;
+  selectedModel: FreeAIModelId;
+  onSelectedModelChange: (modelId: FreeAIModelId) => void;
   completedStages: Record<StageId, boolean>;
   completedCustomDocs: Record<string, boolean>;
   onGenerateFull: () => void;
@@ -44,6 +47,8 @@ function getStageIcon(iconKey: GenerationStage['iconKey']) {
 
 export const GeneratorControlPanel: React.FC<GeneratorControlPanelProps> = ({
   isGenerating,
+  selectedModel,
+  onSelectedModelChange,
   completedStages,
   completedCustomDocs,
   onGenerateFull,
@@ -79,13 +84,37 @@ export const GeneratorControlPanel: React.FC<GeneratorControlPanelProps> = ({
               <span>03. محرك التوليد المعماري الشامل</span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-              قم بتوليد المخطط المعماري الكامل عبر 5 مراحل مترابطة، أو أنشئ أوامر
-              البناء التسلسلية مباشرة، أو اختر مرحلة محددة بدقة.
+              اختر أحد النماذج المجانية المتاحة عبر Gateway لتوليد مخططك المعماري عبر خمس مراحل مترابطة.
             </p>
           </div>
           <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
             {completedCount}/5
           </span>
+        </div>
+
+        <div className="rounded-lg border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/60 dark:bg-indigo-950/20 p-3">
+          <label
+            htmlFor="free-ai-model"
+            className="block text-xs font-semibold text-slate-800 dark:text-slate-100 mb-1.5"
+          >
+            نموذج الذكاء الاصطناعي المجاني
+          </label>
+          <select
+            id="free-ai-model"
+            value={selectedModel}
+            disabled={isGenerating}
+            onChange={(event) => onSelectedModelChange(event.target.value as FreeAIModelId)}
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 disabled:opacity-60"
+          >
+            {FREE_AI_MODELS.map((model) => (
+              <option key={model.id} value={model.id}>
+                {model.name}
+              </option>
+            ))}
+          </select>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+            عبر Vercel AI Gateway؛ ينتقل تلقائيًا للنموذج المجاني الآخر عند تعذر الأول. التوفر والحصص قد تتغير.
+          </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">

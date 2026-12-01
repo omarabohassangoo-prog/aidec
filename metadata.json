@@ -1,0 +1,6 @@
+{
+  "name": "استوديو مهندس المخططات الذكي",
+  "description": "استوديو هندسي متكامل لإنتاج جميع المخططات المعمارية والوثائق البرمجية وقواعد البيانات وأوامر البناء بالذكاء الاصطناعي.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

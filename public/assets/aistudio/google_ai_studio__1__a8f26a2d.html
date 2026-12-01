@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مهندس المشاريع الذكي | مولد المخططات المعمارية لـ Google AI Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Cairo & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Mermaid.js for Diagrams -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        dark: {
+                            bg: '#0b0f19',
+                            card: '#111827',
+                            border: '#1f2937',
+                            surface: '#161e2e'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.1); }
+        ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(99, 102, 241, 0.7); }
+
+        /* Markdown Content Styling */
+        .markdown-body h1 { font-size: 1.75rem; font-weight: 800; margin-top: 1.5rem; margin-bottom: 1rem; color: #818cf8; border-bottom: 1px solid rgba(129, 140, 248, 0.2); padding-bottom: 0.5rem; }
+        .markdown-body h2 { font-size: 1.4rem; font-weight: 700; margin-top: 1.4rem; margin-bottom: 0.75rem; color: #60a5fa; }
+        .markdown-body h3 { font-size: 1.15rem; font-weight: 700; margin-top: 1.1rem; margin-bottom: 0.5rem; color: #34d399; }
+        .markdown-body p { margin-bottom: 0.9rem; line-height: 1.8; }
+        .markdown-body ul, .markdown-body ol { margin-bottom: 1rem; padding-right: 1.5rem; }
+        .markdown-body ul { list-style-type: disc; }
+        .markdown-body ol { list-style-type: decimal; }
+        .markdown-body li { margin-bottom: 0.4rem; line-height: 1.7; }
+        .markdown-body code { font-family: 'JetBrains Mono', monospace; background: rgba(99, 102, 241, 0.15); color: #a5b4fc; padding: 0.15rem 0.4rem; border-radius: 0.375rem; font-size: 0.875em; direction: ltr; display: inline-block; }
+        .markdown-body pre { background: #090d16; border: 1px solid #1e293b; border-radius: 0.75rem; padding: 1rem; overflow-x: auto; margin-bottom: 1.25rem; direction: ltr; text-align: left; position: relative; }
+        .markdown-body pre code { background: transparent; color: #e2e8f0; padding: 0; font-size: 0.85rem; }
+        .markdown-body table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; border-radius: 0.5rem; overflow: hidden; }
+        .markdown-body th, .markdown-body td { border: 1px solid #334155; padding: 0.65rem 0.9rem; text-align: right; }
+        .markdown-body th { background: rgba(99, 102, 241, 0.15); font-weight: 700; }
+        .markdown-body blockquote { border-right: 4px solid #6366f1; background: rgba(99, 102, 241, 0.08); padding: 0.75rem 1rem; border-radius: 0.5rem 0 0 0.5rem; margin-bottom: 1rem; }
+
+        /* Light mode overrides for markdown */
+        html:not(.dark) .markdown-body h1 { color: #4338ca; }
+        html:not(.dark) .markdown-body h2 { color: #1d4ed8; }
+        html:not(.dark) .markdown-body h3 { color: #047857; }
+        html:not(.dark) .markdown-body code { background: #e0e7ff; color: #3730a3; }
+        html:not(.dark) .markdown-body th, html:not(.dark) .markdown-body td { border-color: #cbd5e1; }
+
+        /* Toggle Switch Animation */
+        .toggle-checkbox:checked { right: 0; border-color: #6366f1; }
+        .toggle-checkbox:checked + .toggle-label { background-color: #6366f1; }
+
+        /* Pulse Glow */
+        @keyframes pulse-border {
+            0%, 100% { border-color: rgba(99, 102, 241, 0.4); }
+            50% { border-color: rgba(99, 102, 241, 0.9); }
+        }
+        .generating-glow { animation: pulse-border 2s infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-dark-bg dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-brand-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-dark-card/85 border-b border-slate-200 dark:border-dark-border shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/30">
+                    <i class="fa-solid fa-compass-drafting text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-l from-brand-600 to-cyan-500 dark:from-brand-400 dark:to-cyan-300 bg-clip-text text-transparent">
+                        مهندس المخططات الذكي
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
+                        توليد المواصفات المعمارية الشاملة وملفات التوجيه لـ Google AI Studio
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Selected Counter Pill -->
+                <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-700/50 text-xs font-semibold text-brand-700 dark:text-brand-300">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>المتطلبات المفعلة:</span>
+                    <span id="active-features-count" class="font-mono font-bold text-sm">32 / 32</span>
+                </div>
+
+                <!-- Preset Template Button -->
+                <button onclick="openPresetsModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-dark-surface dark:hover:bg-slate-800 border border-slate-200 dark:border-dark-border transition flex items-center gap-2" title="قوالب مشاريع جاهزة">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+                    <span class="hidden sm:inline">قوالب سريعة</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" id="theme-toggle" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-dark-surface dark:hover:bg-slate-800 border border-slate-200 dark:border-dark-border flex items-center justify-center transition" title="تبديل المظهر">
+                    <i class="fa-solid fa-sun text-amber-400 hidden dark:inline"></i>
+                    <i class="fa-solid fa-moon text-slate-700 inline dark:hidden"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- RIGHT COLUMN: Configuration & 32-Point Feature Matrix (5 Cols on Desktop) -->
+            <section class="lg:col-span-5 space-y-6">
+
+                <!-- 1. Project Identity & Core Stack Card -->
+                <div class="bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-dark-border bg-slate-50/70 dark:bg-dark-surface/60 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center font-bold text-sm">1</span>
+                            <h2 class="font-bold text-base">هوية المشروع والبنية التقنية الأساسية</h2>
+                        </div>
+                        <span class="text-xs text-slate-400 font-mono">CORE STACK</span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <!-- Project Name & Scale -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">اسم المشروع <span class="text-rose-500">*</span></label>
+                                <input type="text" id="projectName" placeholder="مثال: منصة سوقك السحابية للتجارة الإلكترونية"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">حجم المشروع المستهدف</label>
+                                <select id="projectScale" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 outline-none text-sm">
+                                    <option value="مشروع صغير (MVP / Startup)">صغير (MVP)</option>
+                                    <option value="مشروع متوسط (SME / Growth)" selected>متوسط (SME)</option>
+                                    <option value="مشروع كبير (Enterprise)">كبير (Enterprise)</option>
+                                    <option value="مشروع عملاق (Hyperscale / Multi-Tenant)">عملاق (Hyperscale)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Project Description -->
+                        <div>
+                            <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">وصف المشروع والأهداف والمواصفات الخاصة <span class="text-rose-500">*</span></label>
+                            <textarea id="projectDesc" rows="3" placeholder="اشرح فكرة المشروع، الفئات المستهدفة، العمليات الرئيسية، وأي تفاصيل تجارية أو تقنية خاصة تريد من Gemini مراعاتها..."
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 outline-none text-sm transition resize-y"></textarea>
+                        </div>
+
+                        <!-- Technical Stack Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">
+                                    <i class="fa-solid fa-code text-brand-500 ml-1"></i> لغة ونوع البرمجة
+                                </label>
+                                <select id="progLang" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 outline-none text-sm">
+                                    <option value="TypeScript + React (TS / TSX) - Next.js Fullstack" selected>TypeScript / TSX (Next.js / React)</option>
+                                    <option value="TypeScript (Node.js / NestJS) + React (TSX)">TypeScript (NestJS + React TSX)</option>
+                                    <option value="JavaScript (ES6+) + Vue.js / Express">JavaScript (Vue + Express)</option>
+                                    <option value="PHP 8.3 (Laravel) + Blade / Inertia TSX">PHP (Laravel + Inertia TSX)</option>
+                                    <option value="Python (FastAPI / Django) + React TSX">Python (FastAPI + React TSX)</option>
+                                    <option value="C# (.NET 8) + Angular / Blazor">C# (.NET 8 + Angular)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">
+                                    <i class="fa-solid fa-sitemap text-cyan-500 ml-1"></i> المعمارية البرمجية
+                                </label>
+                                <select id="architectureType" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 outline-none text-sm">
+                                    <option value="Modular Monolith (متجانسة معيارية قابلة للتوسع)" selected>Modular Monolith (معيارية)</option>
+                                    <option value="Clean Architecture / Hexagonal (المعمارية النظيفة)">Clean Architecture (نظيفة)</option>
+                                    <option value="Microservices (الخدمات المصغرة الموزعة)">Microservices (خدمات مصغرة)</option>
+                                    <option value="Serverless Event-Driven (بدون خادم موجهة بالأحداث)">Serverless Event-Driven</option>
+                                    <option value="Multi-Tenant SaaS Architecture (متعددة المستأجرين)">Multi-Tenant SaaS</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">
+                                    <i class="fa-solid fa-database text-emerald-500 ml-1"></i> نوع قاعدة البيانات
+                                </label>
+                                <select id="databaseType" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 outline-none text-sm">
+                                    <option value="PostgreSQL (علائقية متقدمة مع JSONB)" selected>PostgreSQL</option>
+                                    <option value="MySQL 8 / MariaDB (علائقية قياسية)">MySQL 8 / MariaDB</option>
+                                    <option value="MongoDB (وثائقية NoSQL)">MongoDB (NoSQL)</option>
+                                    <option value="Supabase / Firebase (سحابية فورية)">Supabase / Firebase</option>
+                                    <option value="SQLite / Turso (خفيفة وموزعة)">SQLite / Turso</option>
+                                    <option value="Hybrid: PostgreSQL + Redis Cache">Hybrid (PostgreSQL + Redis)</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">
+                                    <i class="fa-solid fa-server text-purple-500 ml-1"></i> نوع الاستضافة والبنية التحتية
+                                </label>
+                                <select id="hostingType" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 outline-none text-sm">
+                                    <option value="Cloud VPS / Docker Containers (AWS / DigitalOcean)" selected>Cloud VPS + Docker</option>
+                                    <option value="Serverless Edge (Vercel / Cloudflare Pages)">Serverless (Vercel / Cloudflare)</option>
+                                    <option value="Kubernetes Cluster (AWS EKS / GCP GKE)">Kubernetes (للمشاريع العملاقة)</option>
+                                    <option value="Shared Hosting / cPanel">استضافة مشتركة (Shared / cPanel)</option>
+                                    <option value="On-Premise / Private Server (خادم محلي للزبون)">خادم محلي خاص (On-Premise)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Global Standards & Laws -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">
+                                    <i class="fa-solid fa-award text-amber-500 ml-1"></i> المعايير العالمية الملتزم بها
+                                </label>
+                                <input type="text" id="globalStandards" value="OWASP Top 10, ISO/IEC 27001, WCAG 2.1 AA, REST/OpenAPI 3.1"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 outline-none text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold mb-1.5 text-slate-600 dark:text-slate-300">
+                                    <i class="fa-solid fa-scale-balanced text-rose-500 ml-1"></i> القوانين والتشريعات الملزمة
+                                </label>
+                                <input type="text" id="legalCompliance" value="GDPR حماية البيانات، PCI-DSS للمدفوعات، قوانين التجارة الإلكترونية المحلية"
+                                    class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 focus:border-brand-500 outline-none text-xs">
+                            </div>
+                        </div>
+
+                        <!-- Optional Custom Gemini API Key Override -->
+                        <div class="pt-2 border-t border-slate-200 dark:border-dark-border">
+                            <details class="group">
+                                <summary class="flex items-center justify-between cursor-pointer text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-brand-500">
+                                    <span><i class="fa-solid fa-key ml-1"></i> إعدادات اتصال Gemini API (اختياري - يعمل تلقائياً في البيئة)</span>
+                                    <i class="fa-solid fa-chevron-down text-[10px] group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <div class="mt-2.5">
+                                    <input type="password" id="customApiKey" placeholder="اتركه فارغاً لاستخدام مفتاح البيئة المدمج، أو أدخل مفتاح Gemini API الخاص بك..."
+                                        class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-300 dark:border-slate-700 text-xs font-mono ltr text-left">
+                                </div>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Comprehensive 32-Point Feature Matrix -->
+                <div class="bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border shadow-sm overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-dark-border bg-slate-50/70 dark:bg-dark-surface/60 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold text-sm">2</span>
+                            <div>
+                                <h2 class="font-bold text-base">مصفوفة المتطلبات الهندسية (32 بنداً)</h2>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400">حدد الوحدات والخصائص المطلوب توليد مخططاتها</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleAllFeatures(true)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 hover:bg-brand-500/20 transition">تحديد الكل</button>
+                            <button onclick="toggleAllFeatures(false)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition">إلغاء الكل</button>
+                        </div>
+                    </div>
+
+                    <!-- Filter Search inside Matrix -->
+                    <div class="px-4 pt-3">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                            <input type="text" id="featureSearch" oninput="filterFeatures()" placeholder="ابحث داخل البنود (مثال: واتساب، CRUD، صلاحيات، PayPal، أيقونات...)"
+                                class="w-full pr-9 pl-3 py-2 rounded-xl bg-slate-50 dark:bg-dark-surface border border-slate-200 dark:border-slate-700 text-xs focus:border-brand-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Accordion Groups Container -->
+                    <div id="features-matrix-container" class="p-4 space-y-3 max-h-[650px] overflow-y-auto">
+                        <!-- Dynamically Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- 3. Generation Engine Trigger Box -->
+                <div class="bg-gradient-to-br from-brand-900 via-slate-900 to-cyan-950 rounded-2xl p-5 border border-brand-500/30 shadow-xl text-white space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-base flex items-center gap-2">
+                                <i class="fa-solid fa-microchip text-cyan-400"></i>
+                                محرك التوليد المعماري (Gemini AI)
+                            </h3>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                يمكنك توليد المخطط الشامل دفعة واحدة، أو توليد كل مرحلة هندسية على حدة للحصول على أقصى عمق وتفصيل برمجي لـ Google AI Studio.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Primary Action: Generate All Sequentially or Full -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <button id="btn-generate-all" onclick="generateFullBlueprint()"
+                            class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-gradient-to-l from-brand-500 to-cyan-500 hover:from-brand-600 hover:to-cyan-600 text-white shadow-lg shadow-brand-500/25 transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                            <i class="fa-solid fa-bolt"></i>
+                            <span>توليد المخطط الشامل (5 مراحل)</span>
+                        </button>
+
+                        <button id="btn-generate-prompts" onclick="generateAIStudioPromptsOnly()"
+                            class="w-full py-3 px-4 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/15 border border-white/20 text-white transition flex items-center justify-center gap-2 active:scale-[0.99]">
+                            <i class="fa-solid fa-terminal text-amber-300"></i>
+                            <span>توليد أوامر Google AI Studio</span>
+                        </button>
+                    </div>
+
+                    <!-- Individual Stage Buttons -->
+                    <div class="pt-2 border-t border-white/10">
+                        <p class="text-[11px] text-slate-300 mb-2 font-semibold">أو قم بتوليد مرحلة محددة بدقة عالية:</p>
+                        <div class="flex flex-wrap gap-1.5" id="stage-buttons-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- LEFT COLUMN: Output Studio, Diagrams & Export (7 Cols on Desktop) -->
+            <section class="lg:col-span-7 space-y-4">
+
+                <!-- Status & Progress Bar (Visible when generating) -->
+                <div id="generation-status-card" class="hidden bg-white dark:bg-dark-card rounded-2xl p-4 border-2 border-brand-500 generating-glow shadow-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-5 h-5 border-2 border-brand-500 border-t-transparent rounded-full animate-spin"></div>
+                            <span id="status-title" class="font-bold text-sm text-brand-600 dark:text-brand-400">جاري الاتصال بـ Gemini وتحليل المتطلبات...</span>
+                        </div>
+                        <span id="status-percentage" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-brand-500/15 text-brand-500">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="status-progress-bar" class="h-full bg-gradient-to-l from-brand-500 to-cyan-400 transition-all duration-500" style="width: 5%"></div>
+                    </div>
+                    <p id="status-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-2">يتم بناء الجداول والمخططات المعمارية وفق المعايير المحددة...</p>
+                </div>
+
+                <!-- Output Viewer Card -->
+                <div class="bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border shadow-sm overflow-hidden flex flex-col min-h-[780px]">
+                    
+                    <!-- Tabs & Export Toolbar -->
+                    <div class="p-3 sm:p-4 border-b border-slate-200 dark:border-dark-border bg-slate-50/80 dark:bg-dark-surface/80 flex flex-wrap items-center justify-between gap-3">
+                        
+                        <!-- View Mode Tabs -->
+                        <div class="flex items-center gap-1 bg-slate-200/70 dark:bg-dark-bg p-1 rounded-xl overflow-x-auto max-w-full">
+                            <button onclick="switchTab('preview')" id="tab-preview" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white dark:bg-dark-card text-brand-600 dark:text-brand-400 shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-book-open"></i> المعاينة الهندسية
+                            </button>
+                            <button onclick="switchTab('prompts')" id="tab-prompts" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-robot text-amber-500"></i> أوامر AI Studio
+                            </button>
+                            <button onclick="switchTab('diagrams')" id="tab-diagrams" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-diagram-project text-cyan-500"></i> مخططات Mermaid
+                            </button>
+                            <button onclick="switchTab('markdown')" id="tab-markdown" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-brands fa-markdown"></i> Markdown خام
+                            </button>
+                            <button onclick="switchTab('json')" id="tab-json" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center gap-1.5 whitespace-nowrap">
+                                <i class="fa-solid fa-code"></i> JSON الموحد
+                            </button>
+                        </div>
+
+                        <!-- Export Actions -->
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="copyCurrentOutput()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-50 dark:bg-brand-900/30 text-brand-600 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-900/50 border border-brand-200 dark:border-brand-700/50 transition flex items-center gap-1.5" title="نسخ المحتوى المعروض">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>نسخ</span>
+                            </button>
+                            <button onclick="downloadMarkdown()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200 dark:border-emerald-700/50 transition flex items-center gap-1.5" title="تحميل ملف التوثيق الكامل .md">
+                                <i class="fa-solid fa-file-arrow-down"></i>
+                                <span>.MD</span>
+                            </button>
+                            <button onclick="downloadJSON()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 border border-amber-200 dark:border-amber-700/50 transition flex items-center gap-1.5" title="تحميل المواصفات بصيغة JSON">
+                                <i class="fa-solid fa-file-code"></i>
+                                <span>.JSON</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stage Filter Pills inside Output -->
+                    <div id="output-stage-pills" class="px-4 py-2.5 border-b border-slate-200 dark:border-dark-border bg-slate-50/40 dark:bg-dark-bg/40 flex items-center gap-2 overflow-x-auto text-xs">
+                        <span class="text-slate-400 font-semibold whitespace-nowrap">عرض القسم:</span>
+                        <button onclick="filterOutputSection('all')" data-sec="all" class="sec-pill px-2.5 py-1 rounded-lg font-bold bg-brand-600 text-white whitespace-nowrap">الكل (المستند الشامل)</button>
+                        <button onclick="filterOutputSection('stage1')" data-sec="stage1" class="sec-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">1. المعمارية والمعايير</button>
+                        <button onclick="filterOutputSection('stage2')" data-sec="stage2" class="sec-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">2. القاعدة والـ CRUD</button>
+                        <button onclick="filterOutputSection('stage3')" data-sec="stage3" class="sec-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">3. الواجهات والصلاحيات</button>
+                        <button onclick="filterOutputSection('stage4')" data-sec="stage4" class="sec-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">4. الخدمات و .env</button>
+                        <button onclick="filterOutputSection('stage5')" data-sec="stage5" class="sec-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-200/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 whitespace-nowrap">5. الأمان والتسليم</button>
+                    </div>
+
+                    <!-- Content Area -->
+                    <div class="p-5 sm:p-6 flex-1 overflow-y-auto max-h-[820px]" id="output-scroll-area">
+                        
+                        <!-- Empty State -->
+                        <div id="empty-state" class="h-full flex flex-col items-center justify-center text-center py-16 px-4">
+                            <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-brand-500/20 to-cyan-500/20 border border-brand-500/30 flex items-center justify-center mb-5">
+                                <i class="fa-solid fa-layer-group text-3xl text-brand-500"></i>
+                            </div>
+                            <h3 class="text-xl font-extrabold mb-2">جاهز لهندسة مشروعك القادم</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed mb-6">
+                                أدخل اسم المشروع ووصفه في القائمة اليمنى، وراجع البنود الـ 32 المحددة (الصفحات، المصادقة، الصلاحيات، بوابات الدفع، الواتساب، الـ CRUD، قواعد البيانات...) ثم اضغط على زر التوليد.
+                            </p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full max-w-xl text-xs">
+                                <div class="p-3 rounded-xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-dark-border">
+                                    <i class="fa-solid fa-database text-emerald-500 text-base mb-1 block"></i>
+                                    <span class="font-bold">جداول SQL & ERD</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-dark-border">
+                                    <i class="fa-solid fa-shield-halved text-brand-500 text-base mb-1 block"></i>
+                                    <span class="font-bold">صلاحيات RBAC</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-dark-border">
+                                    <i class="fa-solid fa-table-columns text-cyan-500 text-base mb-1 block"></i>
+                                    <span class="font-bold">تقنيات CRUD</span>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-100 dark:bg-dark-surface border border-slate-200 dark:border-dark-border">
+                                    <i class="fa-solid fa-terminal text-amber-500 text-base mb-1 block"></i>
+                                    <span class="font-bold">Prompts جاهزة</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 1: Formatted Markdown Preview -->
+                        <div id="view-preview" class="hidden markdown-body"></div>
+
+                        <!-- Tab 2: Google AI Studio Step-by-Step Prompts -->
+                        <div id="view-prompts" class="hidden space-y-4"></div>
+
+                        <!-- Tab 3: Mermaid Diagrams Renderer -->
+                        <div id="view-diagrams" class="hidden space-y-6"></div>
+
+                        <!-- Tab 4: Raw Markdown -->
+                        <div id="view-markdown" class="hidden">
+                            <textarea id="raw-markdown-textarea" readonly class="w-full h-[700px] p-4 rounded-xl bg-slate-950 text-slate-200 font-mono text-xs leading-relaxed border border-slate-800 outline-none ltr text-left"></textarea>
+                        </div>
+
+                        <!-- Tab 5: Structured JSON -->
+                        <div id="view-json" class="hidden">
+                            <pre id="raw-json-pre" class="w-full h-[700px] p-4 rounded-xl bg-slate-950 text-emerald-400 font-mono text-xs leading-relaxed border border-slate-800 overflow-auto ltr text-left"></pre>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Presets Modal -->
+    <div id="presets-modal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-dark-card rounded-2xl border border-slate-200 dark:border-dark-border max-w-2xl w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 dark:border-dark-border pb-3">
+                <h3 class="font-extrabold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i>
+                    اختر قالب مشروع جاهز للتعبئة السريعة
+                </h3>
+                <button onclick="closePresetsModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="presets-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DATA DEFINITIONS: ALL 32 REQUIREMENTS ORGANIZED INTO 5 ARCHITECTURAL GROUPS
+        // =========================================================================
+        const FEATURE_GROUPS = [
+            {
+                id: 'group_ui_pages',
+                title: 'أولاً: الواجهات، الصفحات، المصادقة ولوحات التحكم',
+                icon: 'fa-solid fa-desktop',
+                color: 'text-brand-500',
+                items: [
+                    { id: 'f01', code: '01', name: 'الصفحات العامة (Public Pages)', desc: 'الرئيسية، من نحن، الخدمات، المدونة، الأسعار، اتصل بنا، السياسات.' },
+                    { id: 'f02', code: '02', name: 'تدفق البيانات الديناميكي للصفحات العامة', desc: 'ربط محتوى الصفحات العامة بقاعدة البيانات تلقائياً حسب نوع المشروع.' },
+                    { id: 'f03', code: '03', name: 'تحكم المدير في بيانات الصفحات العامة (CMS)', desc: 'واجهة لمدير النظام لتعديل النصوص، الصور، البنرات، والأقسام دون تعديل الكود.' },
+                    { id: 'f04', code: '04', name: 'صفحات المصادقة المتكاملة (Auth System)', desc: 'تسجيل جديد، دخول، استعادة كلمة المرور، التحقق الثنائي 2FA، وتأكيد البريد/الهاتف.' },
+                    { id: 'f05', code: '05', name: 'لوحات تحكم متعددة حسب نوع المستخدم والصلاحيات', desc: 'نظام RBAC/ABAC يفصل لوحة المدير العام، المشرفين، الموظفين، والعملاء.' },
+                    { id: 'f06', code: '06', name: 'القائمة الجانبية الديناميكية حسب الدور (Sidebar)', desc: 'توليد عناصر القائمة الجانبية والمسارات بناءً على صلاحيات الدور الحالي.' },
+                    { id: 'f07', code: '07', name: 'التجاوب الشامل مع أحجام الشاشات (Responsive)', desc: 'تصميم متكيف بدقة للهاتف (Mobile)، التابلت (Tablet)، والكمبيوتر (Desktop).' },
+                    { id: 'f08', code: '08', name: 'تعدد الأنماط واللغات (Themes & i18n RTL/LTR)', desc: 'دعم الوضع الليلي/النهاري وتعدد اللغات مع قلب الاتجاه التلقائي RTL/LTR.' }
+                ]
+            },
+            {
+                id: 'group_services',
+                title: 'ثانياً: خدمات التواصل، الدفع، الملفات وتكاملات Google',
+                icon: 'fa-solid fa-plug',
+                color: 'text-cyan-500',
+                items: [
+                    { id: 'f09', code: '09', name: 'خدمة إرسال رسائل البريد الإلكتروني (Email)', desc: 'تكامل SMTP / SendGrid / Resend مع قوالب HTML للإشعارات والفواتير.' },
+                    { id: 'f10', code: '10', name: 'خدمة إرسال الرسائل النصية (SMS Gateway)', desc: 'ربط Twilio / Unifonic لإرسال رموز التحقق OTP والتنبيهات العاجلة.' },
+                    { id: 'f11', code: '11', name: 'خدمة إرسال رسائل واتساب (WhatsApp API)', desc: 'تكامل WhatsApp Business Cloud API للإشعارات التفاعلية والفواتير.' },
+                    { id: 'f12', code: '12', name: 'بوابات الدفع الإلكتروني (PayPal & Gateways)', desc: 'تكامل PayPal, Stripe, مدى/تاب/سترايب مع Webhooks لتأكيد العمليات.' },
+                    { id: 'f13', code: '13', name: 'خدمة رفع وتنزيل وإدارة الملفات (Storage)', desc: 'رفع آمن، ضغط الصور، روابط مؤقتة، وتخزين محلي أو سحابي S3/R2.' },
+                    { id: 'f14', code: '14', name: 'خدمات Google (Analytics, SEO, AdSense)', desc: 'تتبع حركة الزوار GA4، أدوات مشرفي المواقع، وإدارة وحدات إعلانات AdSense.' },
+                    { id: 'f15', code: '15', name: 'المكتبات الخارجية الداعمة (3rd-Party Libraries)', desc: 'تحديد الحزم البرمجية الموثوقة (PDF, Excel, Charts, Date, Validation).' }
+                ]
+            },
+            {
+                id: 'group_settings',
+                title: 'ثالثاً: نظام الإعدادات المركزية وإدارة البيئة (.env)',
+                icon: 'fa-solid fa-sliders',
+                color: 'text-amber-500',
+                items: [
+                    { id: 'f16', code: '16', name: 'نظام إعدادات النظام الشامل (System Settings)', desc: 'لوحة تحكم مركزية لتفعيل/تعطيل ميزات النظام والتحكم في سلوكه.' },
+                    { id: 'f17', code: '17', name: 'إعدادات هوية المشروع وتحسين محركات البحث (SEO)', desc: 'إدارة اسم الموقع، الشعار، Meta Tags، Sitemap، وملف Robots.txt ديناميكياً.' },
+                    { id: 'f18', code: '18', name: 'إعدادات مفاتيح كل خدمة وإدارة ملف (.env)', desc: 'تخزين مشفر لمفاتيح API (الدفع، البريد، واتساب) ومزامنة متغيرات .env بأمان.' }
+                ]
+            },
+            {
+                id: 'group_data_crud',
+                title: 'رابعاً: هندسة البيانات، المنطق البرمجي وتقنيات CRUD',
+                icon: 'fa-solid fa-database',
+                color: 'text-emerald-500',
+                items: [
+                    { id: 'f19', code: '19', name: 'تصميم قواعد البيانات: الجداول والعلاقات والاستعلامات', desc: 'مخطط ERD كامل، أنواع الحقول، الفهارس (Indexes)، والاستعلامات المحسنة.' },
+                    { id: 'f20', code: '20', name: 'فصل المنطق الخلفي والأمامي وقاعدة البيانات', desc: 'تحديد مسؤوليات Backend APIs و Frontend State وطبقة الوصول للبيانات ORM.' },
+                    { id: 'f21', code: '21', name: 'تقنية CRUD مع الترقيم والتنقل (Page, Limit, Next/Back)', desc: 'جداول بيانات تدعم Pagination، تحديد عدد السجلات، البحث الفوري، والفرز.' },
+                    { id: 'f22', code: '22', name: 'تقنية تخصيص ومظهر الحقول (CRUD Look Fields)', desc: 'تحديد نوع عرض كل حقل (Badge, Image, Relation Lookup, Inline Edit, Hide/Show).' },
+                    { id: 'f23', code: '23', name: 'تقنيات الأداء والحماية والسرعة (Security & Speed)', desc: 'التخزين المؤقت Caching، حماية CSRF/XSS/SQLi، تحديد المعدل Rate Limit.' }
+                ]
+            },
+            {
+                id: 'group_lifecycle',
+                title: 'خامساً: دورة حياة التطوير، الجودة، المعايير والأصول',
+                icon: 'fa-solid fa-rocket',
+                color: 'text-purple-500',
+                items: [
+                    { id: 'f24', code: '24', name: 'مراحل التطوير البرمجي (Development Phases)', desc: 'تقسيم العمل إلى وحدات برمجية متسلسلة قابلة للتنفيذ في Google AI Studio.' },
+                    { id: 'f25', code: '25', name: 'مراحل دورة الحياة (تخطيط، تنفيذ، تجربة، نشر، تثبيت وتدريب)', desc: 'خطة شاملة من التحليل وحتى النشر وتثبيت النظام للزبون وتدريب فريقه.' },
+                    { id: 'f26', code: '26', name: 'تحليل الأخطاء والفجوات والاعتمادية (Risks & Dependencies)', desc: 'معالجة الحالات الحدية Edge Cases، سجل الأخطاء، وخريطة اعتمادية الوحدات.' },
+                    { id: 'f27', code: '27', name: 'المعمارية الخاصة حسب نوع وحجم المشروع', desc: 'تكييف البنية التحتية والأنماط التصميمية لتناسب حجم المشروع المحدد.' },
+                    { id: 'f28', code: '28', name: 'تحديد معايير الأصول الرقمية (أيقونات، صور، خطوط)', desc: 'اعتماد SVG/Lucide للأيقونات، WebP/AVIF للصور، و WOFF2 للخطوط العربية.' }
+                ]
+            }
+        ];
+
+        // 5 Generation Stages for Deep, Un-truncated Output
+        const GENERATION_STAGES = [
+            {
+                id: 'stage1',
+                shortTitle: '1. المعمارية والمعايير',
+                fullTitle: 'المرحلة الأولى: الرؤية المعمارية، البنية التقنية، المعايير والقوانين',
+                icon: 'fa-solid fa-sitemap'
+            },
+            {
+                id: 'stage2',
+                shortTitle: '2. القاعدة والـ CRUD',
+                fullTitle: 'المرحلة الثانية: هندسة قواعد البيانات، الجداول، الاستعلامات وتقنيات CRUD المتقدمة',
+                icon: 'fa-solid fa-database'
+            },
+            {
+                id: 'stage3',
+                shortTitle: '3. الواجهات والصلاحيات',
+                fullTitle: 'المرحلة الثالثة: الصفحات العامة، المصادقة، لوحات التحكم والصلاحيات والأصول',
+                icon: 'fa-solid fa-users-gear'
+            },
+            {
+                id: 'stage4',
+                shortTitle: '4. الخدمات و .env',
+                fullTitle: 'المرحلة الرابعة: التكاملات الخارجية (الدفع، البريد، SMS، واتساب، Google) وإدارة .env',
+                icon: 'fa-solid fa-plug-circle-bolt'
+            },
+            {
+                id: 'stage5',
+                shortTitle: '5. الأمان والتسليم و Prompts',
+                fullTitle: 'المرحلة الخامسة: الأمان، الأداء، تحليل الفجوات، خطة التنفيذ والتدريب، وأوامر AI Studio',
+                icon: 'fa-solid fa-rocket'
+            }
+        ];
+
+        // Quick Project Presets
+        const PROJECT_PRESETS = [
+            {
+                title: 'منصة تجارة إلكترونية متعددة التجار',
+                scale: 'مشروع كبير (Enterprise)',
+                lang: 'TypeScript + React (TS / TSX) - Next.js Fullstack',
+                arch: 'Modular Monolith (متجانسة معيارية قابلة للتوسع)',
+                db: 'Hybrid: PostgreSQL + Redis Cache',
+                hosting: 'Cloud VPS / Docker Containers (AWS / DigitalOcean)',
+                desc: 'منصة متكاملة للتجارة الإلكترونية تدعم تعدد التجار، إدارة المنتجات والمخزون، سلة المشتريات، الدفع الإلكتروني عبر PayPal وبطاقات الدفع، إشعارات الطلبات عبر واتساب و SMS والبريد، ولوحة تحكم للمدير العام والتجار والعملاء مع تحليلات Google و SEO.'
+            },
+            {
+                title: 'نظام SaaS لإدارة العيادات والمراكز الطبية',
+                scale: 'مشروع متوسط (SME / Growth)',
+                lang: 'TypeScript (Node.js / NestJS) + React (TSX)',
+                arch: 'Multi-Tenant SaaS Architecture (متعددة المستأجرين)',
+                db: 'PostgreSQL (علائقية متقدمة مع JSONB)',
+                hosting: 'Cloud VPS / Docker Containers (AWS / DigitalOcean)',
+                desc: 'نظام سحابي لإدارة العيادات يشمل حجز المواعيد أونلاين من الصفحة العامة، ملفات المرضى الإلكترونية، تذكير بالمواعيد عبر واتساب و SMS، فواتير إلكترونية، صلاحيات للأطباء وموظفي الاستقبال والمدير، مع الالتزام بمعايير حماية البيانات الصحية.'
+            },
+            {
+                title: 'أكاديمية تعليمية ومنصة كورسات تفاعلية',
+                scale: 'مشروع متوسط (SME / Growth)',
+                lang: 'TypeScript + React (TS / TSX) - Next.js Fullstack',
+                arch: 'Clean Architecture / Hexagonal (المعمارية النظيفة)',
+                db: 'PostgreSQL (علائقية متقدمة مع JSONB)',
+                hosting: 'Serverless Edge (Vercel / Cloudflare Pages)',
+                desc: 'منصة تعليمية لعرض وبيع الدورات التدريبية، صفحات تعريفية ديناميكية للمدربين والدورات، بوابات دفع إلكتروني، شهادات تخرج PDF، نظام اختبارات، لوحة تحكم للمدربين والطلاب والإدارة، وتكامل مع Google Analytics و AdSense للمقالات المجانية.'
+            },
+            {
+                title: 'نظام ERP لإدارة العقارات والأملاك',
+                scale: 'مشروع كبير (Enterprise)',
+                lang: 'PHP 8.3 (Laravel) + Blade / Inertia TSX',
+                arch: 'Modular Monolith (متجانسة معيارية قابلة للتوسع)',
+                db: 'MySQL 8 / MariaDB (علائقية قياسية)',
+                hosting: 'Cloud VPS / Docker Containers (AWS / DigitalOcean)',
+                desc: 'نظام شامل لإدارة المكاتب العقارية والعقارات المعروضة للبيع والإيجار على الموقع العام، إدارة عقود الإيجار والأقساط، تنبيهات الاستحقاق عبر واتساب و SMS، رفع المستندات والصور، وصلاحيات متعددة للمسوقين والمحاسبين والملاك.'
+            }
+        ];
+
+        // Application State
+        const state = {
+            selectedFeatures: new Set(),
+            generatedSections: {
+                stage1: '',
+                stage2: '',
+                stage3: '',
+                stage4: '',
+                stage5: ''
+            },
+            aiStudioPrompts: [],
+            activeTab: 'preview',
+            activeSectionFilter: 'all',
+            isGenerating: false
+        };
+
+        // =========================================================================
+        // 2. INITIALIZATION & UI RENDERING
+        // =========================================================================
+        window.onload = function() {
+            // Initialize Mermaid
+            mermaid.initialize({
+                startOnLoad: false,
+                theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+                securityLevel: 'loose',
+                fontFamily: 'Tajawal, sans-serif'
+            });
+
+            // Select all 28 grouped items (representing all 32 requirements) by default
+            FEATURE_GROUPS.forEach(group => {
+                group.items.forEach(item => state.selectedFeatures.add(item.id));
+            });
+
+            renderFeatureMatrix();
+            renderStageButtons();
+            renderPresetsModal();
+            updateActiveCounter();
+        };
+
+        function renderFeatureMatrix() {
+            const container = document.getElementById('features-matrix-container');
+            container.innerHTML = '';
+
+            FEATURE_GROUPS.forEach((group, gIdx) => {
+                const groupSelectedCount = group.items.filter(i => state.selectedFeatures.has(i.id)).length;
+                const groupEl = document.createElement('div');
+                groupEl.className = 'feature-group rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50/50 dark:bg-dark-surface/40 overflow-hidden';
+
+                groupEl.innerHTML = `
+                    <div class="p-3 bg-slate-100/80 dark:bg-dark-surface flex items-center justify-between cursor-pointer select-none" onclick="toggleGroupAccordion('${group.id}')">
+                        <div class="flex items-center gap-2">
+                            <i class="${group.icon} ${group.color} text-sm"></i>
+                            <span class="font-bold text-xs sm:text-sm">${group.title}</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="badge-${group.id}" class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-300 font-bold">
+                                ${groupSelectedCount}/${group.items.length}
+                            </span>
+                            <button type="button" onclick="event.stopPropagation(); toggleGroupSelection('${group.id}')" class="text-[11px] text-slate-500 hover:text-brand-500 underline px-1">
+                                عكس
+                            </button>
+                            <i id="chevron-${group.id}" class="fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 ${gIdx === 0 ? 'rotate-180' : ''}"></i>
+                        </div>
+                    </div>
+                    <div id="body-${group.id}" class="p-2.5 space-y-2 ${gIdx === 0 ? '' : 'hidden'}">
+                        ${group.items.map(item => {
+                            const isChecked = state.selectedFeatures.has(item.id);
+                            return `
+                                <label data-search="${item.name} ${item.desc}" class="feature-item flex items-start gap-3 p-2.5 rounded-xl border transition cursor-pointer ${isChecked ? 'bg-white dark:bg-dark-card border-brand-500/40 shadow-sm' : 'bg-transparent border-transparent opacity-70 hover:opacity-100'}">
+                                    <input type="checkbox" id="chk-${item.id}" ${isChecked ? 'checked' : ''} onchange="onFeatureToggle('${item.id}', '${group.id}', this.checked)"
+                                        class="mt-1 w-4 h-4 rounded accent-brand-600 cursor-pointer shrink-0">
+                                    <div class="flex-1 min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="font-mono text-[10px] px-1.5 py-0.2 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">#${item.code}</span>
+                                            <span class="font-bold text-xs sm:text-[13px] text-slate-800 dark:text-slate-100">${item.name}</span>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">${item.desc}</p>
+                                    </div>
+                                </label>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                container.appendChild(groupEl);
+            });
+        }
+
+        function renderStageButtons() {
+            const container = document.getElementById('stage-buttons-container');
+            container.innerHTML = GENERATION_STAGES.map(stage => `
+                <button onclick="generateSingleStage('${stage.id}')" id="btn-${stage.id}"
+                    class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white/10 hover:bg-brand-500/40 border border-white/15 text-slate-100 transition flex items-center gap-1.5">
+                    <i class="${stage.icon} text-cyan-300"></i>
+                    <span>${stage.shortTitle}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderPresetsModal() {
+            const grid = document.getElementById('presets-grid');
+            grid.innerHTML = PROJECT_PRESETS.map((p, idx) => `
+                <div onclick="applyPreset(${idx})" class="p-4 rounded-xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-surface hover:border-brand-500 cursor-pointer transition group">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-brand-500/15 text-brand-500">${p.scale}</span>
+                        <i class="fa-solid fa-arrow-left text-xs text-slate-400 group-hover:text-brand-500 group-hover:-translate-x-1 transition-transform"></i>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1">${p.title}</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${p.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        // =========================================================================
+        // 3. INTERACTION & MATRIX CONTROLS
+        // =========================================================================
+        function toggleGroupAccordion(groupId) {
+            const body = document.getElementById(`body-${groupId}`);
+            const chevron = document.getElementById(`chevron-${groupId}`);
+            body.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function onFeatureToggle(itemId, groupId, checked) {
+            if (checked) state.selectedFeatures.add(itemId);
+            else state.selectedFeatures.delete(itemId);
+
+            // Update card styling
+            const chk = document.getElementById(`chk-${itemId}`);
+            const label = chk.closest('label');
+            if (checked) {
+                label.classList.add('bg-white', 'dark:bg-dark-card', 'border-brand-500/40', 'shadow-sm');
+                label.classList.remove('bg-transparent', 'border-transparent', 'opacity-70');
+            } else {
+                label.classList.remove('bg-white', 'dark:bg-dark-card', 'border-brand-500/40', 'shadow-sm');
+                label.classList.add('bg-transparent', 'border-transparent', 'opacity-70');
+            }
+
+            updateGroupBadge(groupId);
+            updateActiveCounter();
+        }
+
+        function toggleGroupSelection(groupId) {
+            const group = FEATURE_GROUPS.find(g => g.id === groupId);
+            if (!group) return;
+            const allSelected = group.items.every(i => state.selectedFeatures.has(i.id));
+            group.items.forEach(item => {
+                if (allSelected) state.selectedFeatures.delete(item.id);
+                else state.selectedFeatures.add(item.id);
+            });
+            renderFeatureMatrix();
+            // Keep this group open
+            document.getElementById(`body-${groupId}`).classList.remove('hidden');
+            document.getElementById(`chevron-${groupId}`).classList.add('rotate-180');
+            updateActiveCounter();
+        }
+
+        function toggleAllFeatures(selectAll) {
+            FEATURE_GROUPS.forEach(group => {
+                group.items.forEach(item => {
+                    if (selectAll) state.selectedFeatures.add(item.id);
+                    else state.selectedFeatures.delete(item.id);
+                });
+            });
+            renderFeatureMatrix();
+            updateActiveCounter();
+            showToast(selectAll ? 'تم تفعيل جميع البنود الهندسية (32/32)' : 'تم إلغاء تحديد جميع البنود', 'info');
+        }
+
+        function updateGroupBadge(groupId) {
+            const group = FEATURE_GROUPS.find(g => g.id === groupId);
+            const count = group.items.filter(i => state.selectedFeatures.has(i.id)).length;
+            const badge = document.getElementById(`badge-${groupId}`);
+            if (badge) badge.textContent = `${count}/${group.items.length}`;
+        }
+
+        function updateActiveCounter() {
+            // Map 28 UI items proportionally to the 32 user points
+            const totalItems = FEATURE_GROUPS.reduce((acc, g) => acc + g.items.length, 0);
+            const selectedCount = state.selectedFeatures.size;
+            const mapped32 = Math.round((selectedCount / totalItems) * 32);
+            document.getElementById('active-features-count').textContent = `${mapped32} / 32`;
+        }
+
+        function filterFeatures() {
+            const query = document.getElementById('featureSearch').value.trim().toLowerCase();
+            document.querySelectorAll('.feature-group').forEach(groupEl => {
+                const body = groupEl.querySelector('[id^="body-"]');
+                const items = groupEl.querySelectorAll('.feature-item');
+                let hasVisible = false;
+
+                items.forEach(item => {
+                    const text = item.getAttribute('data-search').toLowerCase();
+                    if (!query || text.includes(query)) {
+                        item.classList.remove('hidden');
+                        hasVisible = true;
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+
+                if (query) {
+                    groupEl.classList.toggle('hidden', !hasVisible);
+                    if (hasVisible) body.classList.remove('hidden');
+                } else {
+                    groupEl.classList.remove('hidden');
+                }
+            });
+        }
+
+        function openPresetsModal() { document.getElementById('presets-modal').classList.remove('hidden'); }
+        function closePresetsModal() { document.getElementById('presets-modal').classList.add('hidden'); }
+
+        function applyPreset(idx) {
+            const p = PROJECT_PRESETS[idx];
+            document.getElementById('projectName').value = p.title;
+            document.getElementById('projectScale').value = p.scale;
+            document.getElementById('progLang').value = p.lang;
+            document.getElementById('architectureType').value = p.arch;
+            document.getElementById('databaseType').value = p.db;
+            document.getElementById('hostingType').value = p.hosting;
+            document.getElementById('projectDesc').value = p.desc;
+            toggleAllFeatures(true);
+            closePresetsModal();
+            showToast(`تم تحميل قالب: ${p.title}`, 'success');
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            mermaid.initialize({
+                startOnLoad: false,
+                theme: isDark ? 'dark' : 'default',
+                securityLevel: 'loose'
+            });
+            if (state.activeTab === 'diagrams') renderMermaidDiagrams();
+        }
+
+        // =========================================================================
+        // 4. GEMINI API INTEGRATION WITH EXPONENTIAL BACKOFF
+        // =========================================================================
+        async function callGeminiAPI(systemPrompt, userPrompt) {
+            const customKey = document.getElementById('customApiKey').value.trim();
+            const apiKey = customKey || ""; // Runtime environment provides key automatically when empty string
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                },
+                generationConfig: {
+                    temperature: 0.4,
+                    maxOutputTokens: 8192
+                }
+            };
+
+            const delays = [1000, 2000, 4000, 8000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json().catch(() => ({}));
+                        throw new Error(errData?.error?.message || `HTTP Error ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('لم يتم استلام محتوى نصي من النموذج.');
+                    return text;
+                } catch (error) {
+                    if (attempt === delays.length) {
+                        throw error;
+                    }
+                    await new Promise(res => setTimeout(res, delays[attempt]));
+                }
+            }
+        }
+
+        // Collect Project Context & Selected Features
+        function getProjectContext() {
+            const name = document.getElementById('projectName').value.trim();
+            const desc = document.getElementById('projectDesc').value.trim();
+            const scale = document.getElementById('projectScale').value;
+            const lang = document.getElementById('progLang').value;
+            const arch = document.getElementById('architectureType').value;
+            const db = document.getElementById('databaseType').value;
+            const hosting = document.getElementById('hostingType').value;
+            const standards = document.getElementById('globalStandards').value.trim();
+            const laws = document.getElementById('legalCompliance').value.trim();
+
+            const activeList = [];
+            FEATURE_GROUPS.forEach(g => {
+                g.items.forEach(item => {
+                    if (state.selectedFeatures.has(item.id)) {
+                        activeList.push(`- [${item.code}] ${item.name}: ${item.desc}`);
+                    }
+                });
+            });
+
+            return {
+                name, desc, scale, lang, arch, db, hosting, standards, laws,
+                activeFeaturesText: activeList.join('\n')
+            };
+        }
+
+        function buildStagePrompt(stageId, ctx) {
+            const baseContext = `
+بيانات المشروع الأساسية:
+- اسم المشروع: ${ctx.name}
+- الوصف التفصيلي: ${ctx.desc}
+- حجم المشروع المستهدف: ${ctx.scale}
+- لغة ونوع البرمجة: ${ctx.lang}
+- المعمارية البرمجية: ${ctx.arch}
+- قاعدة البيانات: ${ctx.db}
+- الاستضافة والبنية التحتية: ${ctx.hosting}
+- المعايير العالمية: ${ctx.standards}
+- القوانين والتشريعات الملزمة: ${ctx.laws}
+
+البنود الهندسية المطلوبة للمشروع:
+${ctx.activeFeaturesText}
+`;
+
+            const systemPrompt = `أنت كبير مهندسي البرمجيات (Principal Software Architect) ومصمم أنظمة خبير (Systems Architect).
+مهمتك هي إنتاج وثيقة مواصفات هندسية ومعمارية شديدة الدقة والاحترافية باللغة العربية (مع كتابة أسماء الجداول، الحقول، المسارات، الأكواد، ومخططات Mermaid باللغة الإنجليزية التقنية القياسية).
+هذه الوثيقة موجهة ليتم تغذيتها مباشرة إلى **Google AI Studio** ليقوم ببناء المشروع البرمجي كاملاً دون نقص أو غموض.
+استخدم تنسيق Markdown الغني بالجداول، القوائم، كتل الأكواد، ومخططات Mermaid الصالحة للعرض.`;
+
+            const stageInstructions = {
+                stage1: `${baseContext}
+المطلوب في **المرحلة 1 (الرؤية المعمارية والبنية التحتية والمعايير)**:
+1. **ملخص الرؤية المعمارية (Architectural Blueprint)**: كيف تتناسب معمارية (${ctx.arch}) وحجم (${ctx.scale}) مع طبيعة المشروع.
+2. **فصل الطبقات (Frontend / Backend / Database Separation)**: شرح دقيق لتدفق البيانات بين الواجهة الأمامية والخلفية وقاعدة البيانات.
+3. **هيكل المجلدات والملفات (Project Directory Structure)**: شجرة كاملة للمشروع بلغة (${ctx.lang}) تشمل مجلدات الصفحات العامة، المصادقة، لوحات التحكم، الخدمات، الـ CRUD، والإعدادات.
+4. **مخطط المعمارية الشامل (Mermaid Architecture Diagram)**: اكتب كود \`\`\`mermaid (flowchart TB أو C4Context) يوضح اتصال المستخدمين، الواجهات، الخادم، القاعدة، والخدمات الخارجية.
+5. **المعايير العالمية والقوانين الملزمة**: جدول يوضح كيف سيتم تطبيق (${ctx.standards}) و (${ctx.laws}) تقنياً داخل الكود.
+6. **معايير الأصول الرقمية (Digital Assets)**: مواصفات ملفات الأيقونات (SVG/Lucide)، الصور (WebP/AVIF + التحسين التلقائي)، والخطوط (WOFF2).
+7. **المكتبات الخارجية الداعمة (3rd-Party Packages)**: قائمة بأهم الحزم البرمجية اللازمة لتشغيل وظائف المشروع مع سبب اختيار كل مكتبة.`,
+
+                stage2: `${baseContext}
+المطلوب في **المرحلة 2 (هندسة قواعد البيانات وتقنيات CRUD المتقدمة)**:
+1. **تصميم قاعدة البيانات الكامل (${ctx.db})**:
+   - جدول تفصيلي لكل الجداول المطلوبة (المستخدمون، الأدوار والصلاحيات، محتوى الصفحات العامة CMS، الإعدادات، المعاملات/المدفوعات، سجلات الإشعارات، الملفات، وجداول مجال المشروع الأساسي).
+   - لكل جدول اذكر: اسم العمود، نوع البيانات، القيود (PK, FK, Unique, Index)، والوصف.
+2. **مخطط العلاقات (Mermaid ERD)**: اكتب كود \`\`\`mermaid (erDiagram) يوضح جميع الجداول والعلاقات (1:1, 1:N, M:N) بأسماء إنجليزية دقيقة.
+3. **الاستعلامات الجوهرية (Core SQL / ORM Queries)**: أمثلة لاستعلامات معقدة ومحسنة.
+4. **هندسة تقنية CRUD المتقدمة (Pagination, Limit, Next/Back)**:
+   - تصميم واجهة API موحدة تدعم \`page\`, \`limit\`, \`next_cursor/prev_cursor\`, \`search\`, \`sort_by\`, \`sort_order\`, \`filters\`.
+   - هيكل الاستجابة القياسي (JSON Response Envelope).
+5. **تقنية تخصيص ومظهر الحقول (CRUD Look Fields Metadata)**:
+   - تصميم مخطط تعريفي (Field Schema Config) يحدد لكل حقل في الجداول والنماذج: نوع العرض (\`badge\`, \`image\`, \`currency\`, \`relation_lookup\`, \`boolean_switch\`, \`date_relative\`), إمكانية التعديل المباشر، الظهور في الهاتف/الكمبيوتر، والصلاحية المطلوبة لرؤيته.`,
+
+                stage3: `${baseContext}
+المطلوب في **المرحلة 3 (الصفحات العامة، المصادقة، لوحات التحكم والصلاحيات)**:
+1. **هندسة الصفحات العامة وتدفق البيانات الديناميكي (Dynamic Public Pages & CMS)**:
+   - قائمة بجميع الصفحات العامة المطلوبة للمشروع.
+   - آلية تدفق البيانات من قاعدة البيانات إلى الصفحات العامة (SSR/ISR/API).
+   - تصميم واجهة تحكم مدير النظام لتعديل محتوى الصفحات العامة (النصوص، الصور، الأقسام، SEO) دون لمس الكود.
+2. **نظام المصادقة المتكامل (Authentication Flow)**:
+   - مسارات التسجيل، الدخول، استعادة كلمة المرور، التحقق عبر البريد/الهاتف، إدارة الجلسات والرموز (JWT / Session).
+   - مخطط تسلسل المصادقة (Mermaid Sequence Diagram).
+3. **مصفوفة الصلاحيات ولوحات التحكم حسب نوع المستخدم (Multi-Role Dashboards & RBAC)**:
+   - تحديد جميع أدوار المستخدمين في المشروع (Super Admin, Admin, Staff/Vendor, Customer/User...).
+   - **القائمة الجانبية الديناميكية (Dynamic Sidebar Structure)**: جدول يوضح عناصر القائمة الجانبية لكل نوع مستخدم والمسارات والصلاحيات المرتبطة بها.
+4. **التجاوب مع الشاشات والأنماط واللغات**:
+   - قواعد التجاوب (Mobile / Tablet / Desktop Breakpoints).
+   - نظام تعدد الأنماط (Dark/Light/Brand Themes) ونظام الترجمة (i18n RTL/LTR) مع هيكل ملفات الترجمة.`,
+
+                stage4: `${baseContext}
+المطلوب في **المرحلة 4 (التكاملات الخارجية، نظام الإعدادات وإدارة ملف .env)**:
+1. **هندسة التكامل مع الخدمات الخارجية (Service Layer Architecture)**:
+   - **خدمة البريد الإلكتروني (Email)**: إعدادات SMTP/API وقوالب الرسائل.
+   - **خدمة الرسائل النصية (SMS)**: ربط البوابة لإرسال OTP والإشعارات.
+   - **خدمة واتساب (WhatsApp Business API)**: ربط القوالب المعتمدة والإشعارات الفورية.
+   - **أنظمة الدفع (PayPal & Payment Gateways)**: دورة الدفع، التحقق من Webhooks، الفواتير، والاسترجاع.
+   - **خدمة رفع وتنزيل الملفات (File Storage & CDN)**: التحقق من نوع وحجم الملفات، الحماية، وتوليد الروابط.
+   - **خدمات Google**: ربط Google Analytics (حركة الزوار)، أدوات SEO، و Google AdSense.
+2. **نظام الإعدادات المركزية (System Settings Engine)**:
+   - تصميم لوحة إعدادات النظام الشاملة (إعدادات اسم المشروع، إعدادات SEO العامة ولكل صفحة، تفعيل/تعطيل الخدمات، وإعدادات كل خدمة على حدة).
+3. **إدارة ملف البيئة (.env) والأسرار بأمان**:
+   - ملف \`.env.example\` كامل ومنظم لجميع المتغيرات والخدمات المذكورة أعلاه.
+   - آلية تشفير المفاتيح الحساسة المخزنة في قاعدة البيانات عند تعديلها من لوحة المدير.`,
+
+                stage5: `${baseContext}
+المطلوب في **المرحلة 5 (الأداء، الحماية، تحليل الفجوات، وخطة التنفيذ والتسليم لـ AI Studio)**:
+1. **هندسة الأداء والحماية والسرعة (Performance & Security Hardening)**:
+   - استراتيجيات التخزين المؤقت (Caching)، ضغط البيانات، فهرسة القاعدة، الحماية من (XSS, CSRF, SQL Injection, Brute Force)، وسياسات CORS و Rate Limiting.
+2. **تحليل الأخطاء والفجوات والاعتمادية (Error Handling, Edge Cases & Dependencies)**:
+   - مصفوفة المخاطر والفجوات المحتملة وكيفية معالجتها برمجياً.
+   - نظام موحد لمعالجة الأخطاء (Global Error Handler) وتسجيل الأحداث (Audit Logs).
+   - خريطة اعتمادية الوحدات (Module Dependency Graph) لتحديد ترتيب البرمجة الصحيح.
+3. **مراحل دورة حياة المشروع الكاملة**:
+   - جدول زمني وتنفيذي يغطي: (1. التخطيط والتحليل، 2. التنفيذ والبرمجة، 3. التجربة والاختبار QA، 4. النشر والاستضافة، 5. التثبيت للزبون والتدريب والتسليم النهائي).
+4. **حزمة أوامر Google AI Studio الجاهزة (Step-by-Step Build Prompts)**:
+   - اكتب **6 أوامر (Prompts) احترافية ومفصلة** مرتبة بالتسلسل، بحيث ينسخها المطور ويلصقها واحداً تلو الآخر في Google AI Studio لبناء المشروع من الصفر حتى الاكتمال. ضع كل Prompt داخل بلوك كود واضح بعنوان \`Prompt 1\`, \`Prompt 2\`... إلخ.`
+            };
+
+            return { systemPrompt, userPrompt: stageInstructions[stageId] };
+        }
+
+        // =========================================================================
+        // 5. EXECUTION FLOWS (FULL / SINGLE STAGE / PROMPTS ONLY)
+        // =========================================================================
+        function validateInputs() {
+            const name = document.getElementById('projectName').value.trim();
+            const desc = document.getElementById('projectDesc').value.trim();
+            if (!name) {
+                showToast('يرجى إدخال اسم المشروع أولاً', 'error');
+                document.getElementById('projectName').focus();
+                return false;
+            }
+            if (!desc) {
+                showToast('يرجى إدخال وصف ومواصفات المشروع', 'error');
+                document.getElementById('projectDesc').focus();
+                return false;
+            }
+            if (state.selectedFeatures.size === 0) {
+                showToast('يرجى تحديد بند واحد على الأقل من مصفوفة المتطلبات', 'error');
+                return false;
+            }
+            return true;
+        }
+
+        function setLoadingUI(isLoading, title = '', subtitle = '', percent = 0) {
+            state.isGenerating = isLoading;
+            const card = document.getElementById('generation-status-card');
+            const btnAll = document.getElementById('btn-generate-all');
+            const btnPrompts = document.getElementById('btn-generate-prompts');
+
+            if (isLoading) {
+                card.classList.remove('hidden');
+                document.getElementById('status-title').textContent = title;
+                document.getElementById('status-subtitle').textContent = subtitle;
+                document.getElementById('status-percentage').textContent = `${percent}%`;
+                document.getElementById('status-progress-bar').style.width = `${percent}%`;
+                btnAll.disabled = true;
+                btnPrompts.disabled = true;
+                btnAll.classList.add('opacity-60', 'cursor-not-allowed');
+            } else {
+                card.classList.add('hidden');
+                btnAll.disabled = false;
+                btnPrompts.disabled = false;
+                btnAll.classList.remove('opacity-60', 'cursor-not-allowed');
+            }
+        }
+
+        async function generateSingleStage(stageId, silent = false) {
+            if (!silent && state.isGenerating) return;
+            if (!validateInputs()) return;
+
+            const stageObj = GENERATION_STAGES.find(s => s.id === stageId);
+            const ctx = getProjectContext();
+
+            if (!silent) {
+                setLoadingUI(true, `جاري توليد ${stageObj.shortTitle}...`, stageObj.fullTitle, 35);
+            }
+
+            try {
+                const { systemPrompt, userPrompt } = buildStagePrompt(stageId, ctx);
+                const markdownOutput = await callGeminiAPI(systemPrompt, userPrompt);
+                state.generatedSections[stageId] = markdownOutput;
+
+                if (stageId === 'stage5') {
+                    extractPromptsFromMarkdown(markdownOutput);
+                }
+
+                renderAllViews();
+                if (!silent) {
+                    setLoadingUI(false);
+                    filterOutputSection(stageId);
+                    showToast(`تم توليد ${stageObj.shortTitle} بنجاح!`, 'success');
+                }
+            } catch (error) {
+                console.error(error);
+                if (!silent) {
+                    setLoadingUI(false);
+                    showToast(`حدث خطأ أثناء الاتصال بـ Gemini: ${error.message}`, 'error');
+                }
+                throw error;
+            }
+        }
+
+        async function generateFullBlueprint() {
+            if (state.isGenerating) return;
+            if (!validateInputs()) return;
+
+            state.isGenerating = true;
+            const total = GENERATION_STAGES.length;
+
+            try {
+                for (let i = 0; i < total; i++) {
+                    const stage = GENERATION_STAGES[i];
+                    const percent = Math.round(((i) / total) * 100) + 10;
+                    setLoadingUI(
+                        true,
+                        `جاري بناء المخطط الشامل (${i + 1} من ${total}): ${stage.shortTitle}`,
+                        stage.fullTitle,
+                        percent
+                    );
+
+                    await generateSingleStage(stage.id, true);
+                    filterOutputSection('all');
+                }
+
+                setLoadingUI(true, 'اكتمل بناء جميع المخططات الهندسية!', 'جاري تنسيق الرسوم البيانية وملفات التصدير...', 100);
+                await new Promise(r => setTimeout(r, 500));
+                setLoadingUI(false);
+                showToast('تم توليد المخطط المعماري الكامل بنجاح (5 مراحل متكاملة)!', 'success');
+            } catch (error) {
+                setLoadingUI(false);
+                showToast(`توقف التوليد بسبب خطأ: ${error.message}`, 'error');
+            } finally {
+                state.isGenerating = false;
+            }
+        }
+
+        async function generateAIStudioPromptsOnly() {
+            if (state.isGenerating) return;
+            if (!validateInputs()) return;
+
+            const ctx = getProjectContext();
+            setLoadingUI(true, 'جاري هندسة حزمة الأوامر التسلسلية لـ Google AI Studio...', 'تجهيز 6 أوامر برمجية دقيقة لبناء المشروع خطوة بخطوة', 45);
+
+            const systemPrompt = `أنت خبير هندسة الأوامر (Prompt Engineer) وكبير مهندسي البرمجيات.
+قم بتوليد سلسلة من الأوامر البرمجية (Prompts) باللغة العربية الفصحى مع المصطلحات التقنية الإنجليزية، مصممة خصيصاً ليتم نسخها ولصقها بالترتيب داخل Google AI Studio لبناء المشروع البرمجي كاملاً.
+يجب أن يكون كل أمر شاملاً، واضحاً، ويطلب كوداً كاملاً قابلاً للتشغيل دون اختصارات.`;
+
+            const userPrompt = `بناءً على بيانات المشروع التالية:
+- اسم المشروع: ${ctx.name}
+- الوصف: ${ctx.desc}
+- الحجم: ${ctx.scale}
+- التقنيات: ${ctx.lang} | ${ctx.arch} | ${ctx.db} | ${ctx.hosting}
+- المعايير والقوانين: ${ctx.standards} | ${ctx.laws}
+- المتطلبات المفعلة:
+${ctx.activeFeaturesText}
+
+أنشئ **6 أوامر بناء متسلسلة (Prompts)** تغطي:
+- **Prompt 1**: تهيئة المشروع، البنية المعمارية، نظام الإعدادات، ملف .env، وتصميم قاعدة البيانات الكاملة.
+- **Prompt 2**: نظام المصادقة المتكامل (Auth)، الأدوار والصلاحيات (RBAC)، والقائمة الجانبية الديناميكية.
+- **Prompt 3**: محرك CRUD المتقدم (Pagination, Limit, Next/Back) وتخصيص مظهر الحقول (CRUD Look Fields).
+- **Prompt 4**: الصفحات العامة الديناميكية (CMS) ولوحة تحكم المدير لتعديل بياناتها.
+- **Prompt 5**: التكاملات الخارجية (PayPal/الدفع، البريد، SMS، واتساب، رفع الملفات، خدمات Google).
+- **Prompt 6**: تحسين الأداء والحماية، التجاوب مع الشاشات، تعدد اللغات والأنماط، واختبارات الجودة.
+
+ضع كل Prompt داخل بلوك كود مستقل (\`\`\`text ... \`\`\`) ليسهل نسخه بنقرة واحدة.`;
+
+            try {
+                const output = await callGeminiAPI(systemPrompt, userPrompt);
+                state.generatedSections.stage5 = output;
+                extractPromptsFromMarkdown(output);
+                renderAllViews();
+                switchTab('prompts');
+                setLoadingUI(false);
+                showToast('تم توليد أوامر Google AI Studio الجاهزة للنسخ!', 'success');
+            } catch (error) {
+                setLoadingUI(false);
+                showToast(`خطأ في التوليد: ${error.message}`, 'error');
+            }
+        }
+
+        // =========================================================================
+        // 6. VIEW RENDERING, PARSING & DIAGRAMS
+        // =========================================================================
+        function getCombinedMarkdown() {
+            const ctx = getProjectContext();
+            const hasAny = Object.values(state.generatedSections).some(v => v.trim() !== '');
+            if (!hasAny) return '';
+
+            if (state.activeSectionFilter !== 'all') {
+                return state.generatedSections[state.activeSectionFilter] || '> لم يتم توليد هذا القسم بعد. اضغط على زر المرحلة لتوليدها.';
+            }
+
+            let header = `# الوثيقة الهندسية والمعمارية الشاملة: ${ctx.name || 'مشروع جديد'}\n\n`;
+            header += `> **موجهة لـ:** Google AI Studio | **الحجم:** ${ctx.scale} | **التقنية:** ${ctx.lang} | **قاعدة البيانات:** ${ctx.db}\n\n---\n\n`;
+
+            const body = GENERATION_STAGES
+                .map(s => state.generatedSections[s.id])
+                .filter(content => content && content.trim() !== '')
+                .join('\n\n---\n\n');
+
+            return header + body;
+        }
+
+        function renderAllViews() {
+            const md = getCombinedMarkdown();
+            const emptyState = document.getElementById('empty-state');
+
+            if (!md) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // 1. Render Markdown Preview
+            const previewEl = document.getElementById('view-preview');
+            previewEl.innerHTML = marked.parse(md);
+            addCopyButtonsToCodeBlocks(previewEl);
+
+            // 2. Render Raw Markdown
+            document.getElementById('raw-markdown-textarea').value = md;
+
+            // 3. Render Structured JSON
+            const jsonObj = {
+                meta: {
+                    generator: "AI Studio Blueprint Architect",
+                    generatedAt: new Date().toISOString(),
+                    targetPlatform: "Google AI Studio / Gemini"
+                },
+                project: getProjectContext(),
+                selectedFeatureIds: Array.from(state.selectedFeatures),
+                architectureSections: state.generatedSections,
+                aiStudioSequentialPrompts: state.aiStudioPrompts
+            };
+            document.getElementById('raw-json-pre').textContent = JSON.stringify(jsonObj, null, 2);
+
+            // 4. Render Prompts Tab
+            renderPromptsView();
+
+            // 5. Render Mermaid Diagrams if active
+            if (state.activeTab === 'diagrams') {
+                renderMermaidDiagrams();
+            }
+
+            switchTab(state.activeTab);
+        }
+
+        function extractPromptsFromMarkdown(mdText) {
+            const regex = /```(?:text|markdown|prompt)?\s*([\s\S]*?)```/gi;
+            const matches = [];
+            let match;
+            let idx = 1;
+            while ((match = regex.exec(mdText)) !== null) {
+                const content = match[1].trim();
+                if (content.length > 60 && !content.startsWith('erDiagram') && !content.startsWith('flowchart') && !content.startsWith('sequenceDiagram')) {
+                    matches.push({
+                        step: idx++,
+                        title: `الخطوة ${idx - 1}: أمر البناء في Google AI Studio`,
+                        prompt: content
+                    });
+                }
+            }
+            if (matches.length > 0) {
+                state.aiStudioPrompts = matches;
+            }
+        }
+
+        function renderPromptsView() {
+            const container = document.getElementById('view-prompts');
+            if (state.aiStudioPrompts.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                        <i class="fa-solid fa-terminal text-3xl text-amber-500 mb-3"></i>
+                        <h4 class="font-bold text-base mb-1">لم يتم استخراج أوامر AI Studio بعد</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">اضغط على زر "توليد أوامر Google AI Studio" أو "المرحلة 5" لإنشاء حزمة الأوامر التسلسلية الجاهزة للنسخ.</p>
+                        <button onclick="generateAIStudioPromptsOnly()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold hover:bg-brand-700 transition">توليد الأوامر الآن</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-200 flex items-center gap-2.5">
+                    <i class="fa-solid fa-circle-info text-base text-amber-500"></i>
+                    <span>انسخ هذه الأوامر والصقها بالترتيب داخل محادثة <strong>Google AI Studio</strong> لبناء المشروع وحدة تلو الأخرى بدقة متناهية.</span>
+                </div>
+                ${state.aiStudioPrompts.map((item, i) => `
+                    <div class="rounded-2xl border border-slate-200 dark:border-dark-border bg-slate-50 dark:bg-dark-surface overflow-hidden">
+                        <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-dark-border flex items-center justify-between">
+                            <span class="font-bold text-xs text-brand-600 dark:text-brand-400 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-brand-500 text-white text-[10px] flex items-center justify-center">${i + 1}</span>
+                                ${item.title}
+                            </span>
+                            <button onclick="copyTextToClipboard(state.aiStudioPrompts[${i}].prompt, 'تم نسخ الأمر رقم ${i + 1}')"
+                                class="px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition flex items-center gap-1.5">
+                                <i class="fa-regular fa-copy"></i> نسخ الأمر
+                            </button>
+                        </div>
+                        <pre class="p-4 text-xs font-mono text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed max-h-64 overflow-y-auto">${escapeHtml(item.prompt)}</pre>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        async function renderMermaidDiagrams() {
+            const container = document.getElementById('view-diagrams');
+            const md = getCombinedMarkdown();
+            const mermaidRegex = /```mermaid\s*([\s\S]*?)```/gi;
+            const diagrams = [];
+            let match;
+
+            while ((match = mermaidRegex.exec(md)) !== null) {
+                diagrams.push(match[1].trim());
+            }
+
+            if (diagrams.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
+                        <i class="fa-solid fa-diagram-project text-3xl text-cyan-500 mb-3"></i>
+                        <h4 class="font-bold text-base mb-1">لا توجد مخططات Mermaid في القسم المعروض حالياً</h4>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">قم بتوليد المرحلة 1 (المعمارية) أو المرحلة 2 (قاعدة البيانات ERD) أو المرحلة 3 (تسلسل المصادقة) لعرض المخططات الرسومية.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = diagrams.map((code, idx) => `
+                <div class="rounded-2xl border border-slate-200 dark:border-dark-border bg-white dark:bg-dark-surface overflow-hidden shadow-sm">
+                    <div class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 border-b border-slate-200 dark:border-dark-border flex items-center justify-between">
+                        <span class="font-bold text-xs text-cyan-600 dark:text-cyan-400">
+                            <i class="fa-solid fa-diagram-project ml-1"></i> مخطط هندسي #${idx + 1}
+                        </span>
+                        <button onclick="copyTextToClipboard(\`${code.replace(/`/g, '\\`')}\`, 'تم نسخ كود Mermaid')"
+                            class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-700 hover:bg-brand-500 hover:text-white transition">
+                            نسخ كود Mermaid
+                        </button>
+                    </div>
+                    <div class="p-4 overflow-x-auto flex justify-center bg-slate-50/50 dark:bg-slate-900/50 ltr">
+                        <div class="mermaid" id="mermaid-chart-${idx}">${escapeHtml(code)}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            try {
+                await mermaid.run({ nodes: container.querySelectorAll('.mermaid') });
+            } catch (err) {
+                console.warn('Mermaid render notice:', err);
+            }
+        }
+
+        function addCopyButtonsToCodeBlocks(rootEl) {
+            rootEl.querySelectorAll('pre').forEach(pre => {
+                const btn = document.createElement('button');
+                btn.className = 'absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-brand-600 text-slate-200 text-[11px] font-sans font-bold transition border border-slate-700';
+                btn.innerHTML = '<i class="fa-regular fa-copy mr-1"></i> Copy';
+                btn.onclick = () => copyTextToClipboard(pre.querySelector('code')?.innerText || pre.innerText, 'تم نسخ الكود بنجاح');
+                pre.appendChild(btn);
+            });
+        }
+
+        // =========================================================================
+        // 7. TABS, SECTION FILTERING, CLIPBOARD & FILE EXPORTS
+        // =========================================================================
+        function switchTab(tabName) {
+            state.activeTab = tabName;
+            const views = ['preview', 'prompts', 'diagrams', 'markdown', 'json'];
+            const hasContent = getCombinedMarkdown().trim() !== '';
+
+            views.forEach(v => {
+                const btn = document.getElementById(`tab-${v}`);
+                const viewEl = document.getElementById(`view-${v}`);
+
+                if (v === tabName) {
+                    btn.classList.add('bg-white', 'dark:bg-dark-card', 'text-brand-600', 'dark:text-brand-400', 'shadow-sm');
+                    btn.classList.remove('text-slate-600', 'dark:text-slate-400');
+                    if (hasContent || v === 'prompts') viewEl.classList.remove('hidden');
+                } else {
+                    btn.classList.remove('bg-white', 'dark:bg-dark-card', 'text-brand-600', 'dark:text-brand-400', 'shadow-sm');
+                    btn.classList.add('text-slate-600', 'dark:text-slate-400');
+                    viewEl.classList.add('hidden');
+                }
+            });
+
+            if (tabName === 'prompts') {
+                document.getElementById('empty-state').classList.add('hidden');
+                renderPromptsView();
+            } else if (!hasContent) {
+                document.getElementById('empty-state').classList.remove('hidden');
+            }
+
+            if (tabName === 'diagrams' && hasContent) {
+                renderMermaidDiagrams();
+            }
+        }
+
+        function filterOutputSection(secKey) {
+            state.activeSectionFilter = secKey;
+            document.querySelectorAll('.sec-pill').forEach(pill => {
+                if (pill.getAttribute('data-sec') === secKey) {
+                    pill.classList.add('bg-brand-600', 'text-white');
+                    pill.classList.remove('bg-slate-200/70', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+                } else {
+                    pill.classList.remove('bg-brand-600', 'text-white');
+                    pill.classList.add('bg-slate-200/70', 'dark:bg-slate-800', 'text-slate-600', 'dark:text-slate-300');
+                }
+            });
+            renderAllViews();
+        }
+
+        function copyCurrentOutput() {
+            let textToCopy = '';
+            if (state.activeTab === 'json') {
+                textToCopy = document.getElementById('raw-json-pre').textContent;
+            } else if (state.activeTab === 'prompts' && state.aiStudioPrompts.length > 0) {
+                textToCopy = state.aiStudioPrompts.map(p => `### ${p.title}\n${p.prompt}`).join('\n\n---\n\n');
+            } else {
+                textToCopy = getCombinedMarkdown();
+            }
+
+            if (!textToCopy.trim()) {
+                showToast('لا يوجد محتوى لنسخه حالياً', 'error');
+                return;
+            }
+            copyTextToClipboard(textToCopy, 'تم نسخ المخطط بالكامل إلى الحافظة!');
+        }
+
+        function copyTextToClipboard(text, successMsg = 'تم النسخ!') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('تعذر النسخ التلقائي، يرجى التحديد والنسخ يدوياً', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function downloadMarkdown() {
+            const md = getCombinedMarkdown();
+            if (!md.trim()) {
+                showToast('قم بتوليد المخطط أولاً قبل التحميل', 'error');
+                return;
+            }
+            const safeName = (document.getElementById('projectName').value.trim() || 'project-blueprint').replace(/\s+/g, '-');
+            triggerDownload(md, `${safeName}-architecture.md`, 'text/markdown;charset=utf-8');
+            showToast('تم تحميل ملف Markdown الهندسي بنجاح', 'success');
+        }
+
+        function downloadJSON() {
+            const jsonText = document.getElementById('raw-json-pre').textContent;
+            if (!jsonText.trim() || !getCombinedMarkdown().trim()) {
+                showToast('قم بتوليد المخطط أولاً قبل التصدير', 'error');
+                return;
+            }
+            const safeName = (document.getElementById('projectName').value.trim() || 'project-blueprint').replace(/\s+/g, '-');
+            triggerDownload(jsonText, `${safeName}-spec.json`, 'application/json;charset=utf-8');
+            showToast('تم تحميل ملف مواصفات JSON بنجاح', 'success');
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-400',
+                error: 'bg-rose-600 text-white border-rose-400',
+                info: 'bg-slate-900 text-white border-brand-500'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-xs font-bold transition-all duration-300 transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+    </script>
+</body>
+</html>

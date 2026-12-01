@@ -2,13 +2,13 @@ import 'dotenv/config';
 import express, { type Request, type Response } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import { generateText } from 'ai';
+import { DEFAULT_AI_MODEL, FREE_AI_MODELS, type FreeAIModelId } from './src/data/aiModels';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
-const GEMINI_MODEL = 'gemini-4-hydrogen';
 const ALLOWED_MODES = new Set([
   'stage1',
   'stage2',
@@ -44,21 +44,7 @@ interface GenerateRequestBody {
     laws: string;
   };
   activeFeaturesText: string;
-}
-
-function getGenAIClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY_MISSING');
-  }
-  return new GoogleGenAI({
-    apiKey,
-    httpOptions: {
-      headers: {
-        'User-Agent': 'aistudio-build',
-      },
-    },
-  });
+  modelId?: string;
 }
 
 function getSelectedSet(body: GenerateRequestBody): Set<string> {
@@ -95,7 +81,6 @@ const ANTI_TRUNCATION_AND_VERIFICATION = `
 function buildPrompts(body: GenerateRequestBody): {
   systemInstruction: string;
   userPrompt: string;
-  thinkingLevel: ThinkingLevel;
 } {
   const {
     mode,
@@ -140,7 +125,6 @@ ${priorContext.trim()}
 
   if (mode === 'promptsOnly') {
     return {
-      thinkingLevel: ThinkingLevel.MEDIUM,
       systemInstruction: `أنت خبير هندسة الأوامر (Prompt Engineer) وكبير مهندسي البرمجيات.
 مهمتك توليد أوامر بناء تسلسلية دقيقة باللغة العربية الفصحى مع المصطلحات التقنية الإنجليزية القياسية.
 ${ANTI_TRUNCATION_AND_VERIFICATION}
@@ -178,7 +162,6 @@ ${ANTI_TRUNCATION_AND_VERIFICATION}
       `وثيقة هندسية متخصصة بعنوان: ${documentTemplateTitle || 'مستند تقني شامل'}`;
 
     return {
-      thinkingLevel: ThinkingLevel.HIGH,
       systemInstruction: `أنت كبير مهندسي البرمجيات ومؤلف وثائق هندسية ومخططات معمارية محترف.
 اكتب وثيقة تنفيذية كاملة وعميقة باللغة العربية (مع كتابة الأكواد والجداول والمسارات ومخططات Mermaid بالإنجليزية التقنية القياسية).
 ${MERMAID_CONTRACT}
@@ -282,16 +265,7 @@ ${has('f27') || has('f28') || has('f29') ? `3. **دورة حياة المشرو�
    - **إلزامي**: ضع كل أمر بناء داخل بلوك كود موسوم بـ \`\`\`prompt ... \`\`\` حصراً (وليس \`\`\`text أو \`\`\`markdown) حتى يتم استخراجها بدقة 100%.`,
   };
 
-  const thinkingByStage: Record<string, ThinkingLevel> = {
-    stage1: ThinkingLevel.MEDIUM,
-    stage2: ThinkingLevel.HIGH,
-    stage3: ThinkingLevel.MEDIUM,
-    stage4: ThinkingLevel.MEDIUM,
-    stage5: ThinkingLevel.HIGH,
-  };
-
   return {
-    thinkingLevel: thinkingByStage[mode] || ThinkingLevel.MEDIUM,
     systemInstruction: `أنت كبير مهندسي البرمجيات (Principal Software Architect) ومصمم أنظمة خبير.
 مهمتك إنتاج وثيقة مواصفات هندسية ومعمارية شديدة الدقة والاتساق باللغة العربية (مع كتابة أسماء الجداول، الحقول، المسارات، الأكواد، ومخططات Mermaid باللغة الإنجليزية التقنية القياسية).
 ${MERMAID_CONTRACT}
@@ -303,39 +277,39 @@ ${ANTI_TRUNCATION_AND_VERIFICATION}`,
 async function generateWithRetry(
   systemInstruction: string,
   userPrompt: string,
-  thinkingLevel: ThinkingLevel
+  selectedModel: FreeAIModelId = DEFAULT_AI_MODEL
 ): Promise<string> {
-  const ai = getGenAIClient();
+  const modelOrder = [
+    selectedModel,
+    ...FREE_AI_MODELS.map((model) => model.id).filter((modelId) => modelId !== selectedModel),
+  ];
   const delays = [1000, 2000, 4000];
+  let lastError: unknown;
 
-  for (let attempt = 0; attempt <= delays.length; attempt++) {
-    try {
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: userPrompt,
-        config: {
-          systemInstruction,
-          thinkingConfig: { thinkingLevel },
-        },
-      });
-      const text = response.text;
-      if (!text || !text.trim()) {
-        throw new Error('لم يتم استلام محتوى نصي من النموذج.');
+  for (const modelId of modelOrder) {
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        const { text } = await generateText({
+          model: modelId,
+          system: systemInstruction,
+          prompt: userPrompt,
+        });
+        if (!text.trim()) {
+          throw new Error('لم يتم استلام محتوى نصي من النموذج.');
+        }
+        return text;
+      } catch (error: unknown) {
+        lastError = error;
+        if (attempt < delays.length) {
+          await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
+        }
       }
-      return text;
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      if (message === 'GEMINI_API_KEY_MISSING') {
-        throw err;
-      }
-      if (attempt === delays.length) {
-        throw err;
-      }
-      await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
     }
   }
 
-  throw new Error('فشل توليد المحتوى بعد عدة محاولات.');
+  throw lastError instanceof Error
+    ? lastError
+    : new Error('تعذر التوليد عبر نماذج Vercel AI Gateway المجانية.');
 }
 
 async function startServer() {
@@ -345,8 +319,8 @@ async function startServer() {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       status: 'ok',
-      hasApiKey: Boolean(process.env.GEMINI_API_KEY),
-      model: GEMINI_MODEL,
+      provider: 'Vercel AI Gateway',
+      models: FREE_AI_MODELS,
     });
   });
 
@@ -416,23 +390,28 @@ async function startServer() {
         return;
       }
 
-      const { systemInstruction, userPrompt, thinkingLevel } = buildPrompts(
-        body as GenerateRequestBody
-      );
-      const markdown = await generateWithRetry(systemInstruction, userPrompt, thinkingLevel);
+      const selectedModel = FREE_AI_MODELS.find((model) => model.id === body.modelId)?.id;
+      if (body.modelId !== undefined && !selectedModel) {
+        res.status(400).json({ error: 'نموذج الذكاء الاصطناعي المحدد غير مدعوم.' });
+        return;
+      }
 
-      res.json({ markdown, mode: body.mode });
+      const { systemInstruction, userPrompt } = buildPrompts(body as GenerateRequestBody);
+      const modelId = selectedModel ?? DEFAULT_AI_MODEL;
+      const markdown = await generateWithRetry(systemInstruction, userPrompt, modelId);
+
+      res.json({ markdown, mode: body.mode, modelId });
     } catch (error: unknown) {
       const errMsg = error instanceof Error ? error.message : 'حدث خطأ غير متوقع في الخادم.';
-      if (errMsg === 'GEMINI_API_KEY_MISSING') {
+      console.error('Vercel AI Gateway Error:', error);
+      if (errMsg.includes('Unauthenticated request to AI Gateway')) {
         res.status(503).json({
-          error: 'مفتاح GEMINI_API_KEY غير مضبوط في إعدادات البيئة (Settings > Secrets).',
+          error: 'مصادقة Vercel AI Gateway غير متاحة في بيئة المعاينة هذه. لم يتم استلام أي مفتاح من المشروع.',
         });
         return;
       }
-      console.error('Gemini API Error:', error);
       res.status(500).json({
-        error: `تعذر إتمام التوليد عبر Gemini API: ${errMsg}`,
+        error: `تعذر إتمام التوليد عبر Vercel AI Gateway: ${errMsg}`,
       });
     }
   });
@@ -453,8 +432,7 @@ async function startServer() {
 
       const repairedRaw = await generateWithRetry(
         `أنت خبير صياغة مخططات Mermaid. مهمتك تصحيح خطأ الصياغة وإرجاع كود Mermaid صحيح 100% فقط داخل بلوك \`\`\`mermaid ... \`\`\` دون أي شرح إضافي.\n${MERMAID_CONTRACT}`,
-        `أصلح خطأ الصياغة التالي في كود Mermaid مع الحفاظ على جميع العقد والعلاقات:\n\n<mermaid_error>\n${safeErr}\n</mermaid_error>\n\n<broken_mermaid>\n${code}\n</broken_mermaid>`,
-        ThinkingLevel.LOW
+        `أصلح خطأ الصياغة التالي في كود Mermaid مع الحفاظ على جميع العقد والعلاقات:\n\n<mermaid_error>\n${safeErr}\n</mermaid_error>\n\n<broken_mermaid>\n${code}\n</broken_mermaid>`
       );
 
       const match = /```mermaid\s*\n([\s\S]*?)```/i.exec(repairedRaw);

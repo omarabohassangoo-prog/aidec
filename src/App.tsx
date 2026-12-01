@@ -30,6 +30,7 @@ import { OutputWorkspace } from './components/OutputWorkspace';
 import { PresetsModal } from './components/PresetsModal';
 import { SavedProjectsModal } from './components/SavedProjectsModal';
 import { ToastContainer } from './components/ToastContainer';
+import { DEFAULT_AI_MODEL, type FreeAIModelId } from './data/aiModels';
 
 const STORAGE_KEY_SAVED = 'ai_blueprint_studio_saved_v1';
 const STORAGE_KEY_DRAFT = 'ai_blueprint_studio_draft_v1';
@@ -109,6 +110,7 @@ export default function App() {
   const [sectionFilter, setSectionFilter] = useState<SectionFilter>('all');
 
   const [isGenerating, setIsGenerating] = useState(false);
+  const [selectedModel, setSelectedModel] = useState<FreeAIModelId>(DEFAULT_AI_MODEL);
   const [progressStatus, setProgressStatus] = useState({
     title: '',
     subtitle: '',
@@ -273,6 +275,7 @@ export default function App() {
           project: config,
           activeFeaturesText,
           selectedFeatureIds: Array.from(selectedFeatures),
+          modelId: selectedModel,
           priorContext,
           ...extra,
         }),
@@ -289,7 +292,7 @@ export default function App() {
 
       return data.markdown;
     },
-    [config, activeFeaturesText, selectedFeatures]
+    [config, activeFeaturesText, selectedFeatures, selectedModel]
   );
 
   const handleCancelGeneration = useCallback(() => {
@@ -700,6 +703,8 @@ export default function App() {
 
             <GeneratorControlPanel
               isGenerating={isGenerating}
+              selectedModel={selectedModel}
+              onSelectedModelChange={setSelectedModel}
               completedStages={completedStages}
               completedCustomDocs={completedCustomDocs}
               onGenerateFull={handleGenerateFull}
